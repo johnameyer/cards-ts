@@ -8,6 +8,10 @@ jobs:
   release:
     name: release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
     strategy:
       matrix:
         node-version: [20.x]
@@ -46,6 +50,27 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         
+      # CI does not run on the PR the action opens, so check that what it would publish works when installed from npm
+      - name: Verify Version Packages PR
+        if: steps.changesets.outputs.hasChangesets == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # the action leaves the checkout on the version commit it just pushed to the PR branch
+          sha=$(git rev-parse HEAD)
+          status() {
+            gh api "repos/${{ github.repository }}/statuses/$sha" -f context=verify-publish -f state="$1" -f description="$2" \
+              -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          status pending 'Installing packages as published'
+          # source is unchanged from the build above, only versions and changelogs differ
+          if pnpm verify:publish; then
+            status success 'Packages work when installed from npm'
+          else
+            status failure 'Packages break when installed from npm'
+            exit 1
+          fi
+
       - name: Documentation
         if: steps.changesets.outputs.published == 'true'
         run: pnpm doc --hostedBaseUrl https://johnmeyer.dev/cards-ts/

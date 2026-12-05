@@ -57,3 +57,5 @@ pnpm start
 
 The tests in [spec folder](https://github.com/johnameyer/cards-ts/tree/spec) test that each game exports a minimum number of fields and that the bots will be able to complete the game successfully (Run with `pnpm start` in the folder locally). Each package can also contain a spec folder as well for unit testing components with mocha (Run all with `pnpm testall` or in a package with `pnpm test`).
 
+Inside the workspace, packages use each other's local source, so a package can work here but break once published if a dependency it relies on was changed without a changeset. `pnpm verify:publish` (after building) packs every package whose version from the pending changesets isn't on npm yet, installs them outside the workspace with the rest coming from npm, then imports each one and plays each game. CI runs this on every push. The release also runs it against the "Version packages" PR and posts the result as the `verify-publish` status on it, then again before publishing.
+
