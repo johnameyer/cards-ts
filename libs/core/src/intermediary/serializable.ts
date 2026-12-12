@@ -43,8 +43,11 @@ export function deserialize(str: string): Serializable {
  * Creates serializable objects out of plain object values
  */
 export function reconstruct(result: unknown): Serializable {
-    if(result === undefined || result === null) {
+    if(result === undefined) {
         return undefined;
+    }
+    if(result === null) {
+        return null;
     }
     if(typeof result === 'number' || typeof result === 'string' || typeof result === 'boolean') {
         return result;
@@ -75,7 +78,7 @@ export function reconstruct(result: unknown): Serializable {
     } catch (e) {
         console.log(e);
     }
-    return Object.fromEntries(Object.entries(result as Record<string, unknown>).map(([ key, value ]) => [ key, reconstruct(value) ]));
+    return Object.fromEntries(Object.keys(result as Record<string, unknown>).map(key => [ key, reconstruct((result as Record<string, unknown>)[key]) ]));
 }
 
 function hasType(t: unknown): t is { type: unknown } {
