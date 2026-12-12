@@ -41,12 +41,14 @@ export class GameDriver<Handlers extends {[key: string]: unknown[]} & SystemHand
      * Handle an incoming event from one of the handlers
      * @param position the position the event is coming from
      * @param message the message to handle
+     * @param data the data to store for the handler
+     * @param suppressValidationMessages whether to skip logging when the message fails validation
      * @returns if the message was merged
      */
-    public handleEvent(position: number, message: ResponseMessage | undefined, data: Record<string, Serializable> | undefined) {
+    public handleEvent(position: number, message: ResponseMessage | undefined, data: Record<string, Serializable> | undefined, suppressValidationMessages = false) {
         // TODO move only data elsewhere
         if(message !== undefined) {
-            const updatedMessage = this.eventHandler.validateEvent(this.gameState.controllers, position, message);
+            const updatedMessage = this.eventHandler.validateEvent(this.gameState.controllers, position, message, suppressValidationMessages);
 
             if(updatedMessage) {
                 this.eventHandler.merge(this.gameState.controllers, position, updatedMessage, data);

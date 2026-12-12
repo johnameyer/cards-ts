@@ -20,9 +20,10 @@ export interface EventHandlerInterface<Controllers extends IndexedControllers, R
      * @param controllers the current game state
      * @param sourceHandler the handler or player the event is coming in from
      * @param event the incoming event
+     * @param suppressMessages whether to skip logging when the event fails validation
      * @returns undefined if the event is to be ignored or otherwise the event that should be merged
      */
-    validateEvent(this: void, controllers: Controllers, sourceHandler: number, event: ResponseMessage): ResponseMessage | undefined;
+    validateEvent(this: void, controllers: Controllers, sourceHandler: number, event: ResponseMessage, suppressMessages?: boolean): ResponseMessage | undefined;
 
     /**
      * Consolidate an incoming event with the game state
@@ -91,8 +92,13 @@ function asArray<T>(t: T): Array<Unarray<T>> {
  * @category Game Builder
  */
 export const buildEventHandler = <Controllers extends IndexedControllers & {data: DataController}, ResponseMessage extends Message> (handlers: EventHandlers<Controllers, ResponseMessage>): EventHandlerInterface<Controllers, ResponseMessage> => {
-    const getHandler = (incomingEvent: ResponseMessage) => 
-        handlers[incomingEvent.type as ResponseMessage['type']] as TypeHandlers<Controllers, ResponseMessage>;
+    const getHandler = (incomingEvent: ResponseMessage) => {
+        const typeHandlers = handlers[incomingEvent.type as ResponseMessage['type']] as TypeHandlers<Controllers, ResponseMessage> | undefined;
+        if(!typeHandlers) {
+            throw new Error(`Missing event handler for message type '${incomingEvent.type}'. Available handlers: [${Object.keys(handlers).join(', ')}]`);
+        }
+        return typeHandlers;
+    };
     
     const canRespond = (controllers: Controllers, sourceHandler: number, incomingEvent: ResponseMessage) => {
         for(const canRespondHandler of asArray(getHandler(incomingEvent).canRespond ?? [])) {
@@ -106,7 +112,7 @@ export const buildEventHandler = <Controllers extends IndexedControllers & {data
     }
 
     const getValidationErrorMessage = (controllers: Controllers, sourceHandler: number, incomingEvent: ResponseMessage) => {
-        for(const validator of asArray(getHandler(incomingEvent)?.validateEvent?.validators ?? [])) {
+        for(const validator of asArray(getHandler(incomingEvent).validateEvent?.validators ?? [])) {
             const result = validator(controllers, sourceHandler, incomingEvent);
             if(result) {
                 return result.message;
@@ -123,7 +129,7 @@ export const buildEventHandler = <Controllers extends IndexedControllers & {data
         return getValidationErrorMessage(controllers, sourceHandler, incomingEvent);
     };
 
-    const validateEvent = (controllers: Controllers, sourceHandler: number, incomingEvent: ResponseMessage) => {
+    const validateEvent = (controllers: Controllers, sourceHandler: number, incomingEvent: ResponseMessage, suppressMessages = false) => {
         if(!canRespond(controllers, sourceHandler, incomingEvent)) {
             return undefined;
         }
@@ -142,7 +148,9 @@ export const buildEventHandler = <Controllers extends IndexedControllers & {data
             return transform(incomingEvent);
         }
 
-        console.log('Failed to validate event:', validationError);
+        if(!suppressMessages) {
+            console.log('Failed to validate event:', validationError);
+        }
         return typeHandler.validateEvent.fallback ? typeHandler.validateEvent.fallback(controllers, sourceHandler, incomingEvent) : undefined;
     };
 
@@ -152,9 +160,7 @@ export const buildEventHandler = <Controllers extends IndexedControllers & {data
             controllers.data.setDataFor(sourceHandler, data);
         }
         if(incomingEvent) { // can be undefined if the event is just data
-            // @ts-ignore
-            const typeHandlers = handlers[incomingEvent.type as ResponseMessage['type']] as TypeHandlers<Controllers, ResponseMessage>;
-            for(const merge of asArray(typeHandlers.merge)) {
+            for(const merge of asArray(getHandler(incomingEvent).merge)) {
                 merge(controllers, sourceHandler, incomingEvent);
             }
         }

@@ -116,6 +116,50 @@ describe('GameDriver', () => {
 
             expect(gameDriver.getState().mock).to.equal(5);
         });
+
+        describe('with an event failing validation', () => {
+            const rejectingEventHandler = buildEventHandler<Controllers, MockResponseMessage>({
+                'mock-response': {
+                    validateEvent: { validators: () => new Error('value rejected') },
+                    merge: () => {},
+                },
+            });
+
+            const logsWhile = (handle: () => void) => {
+                const logged: unknown[][] = [];
+                const originalLog = console.log;
+                console.log = (...args: unknown[]) => { logged.push(args); };
+                try {
+                    handle();
+                } finally {
+                    console.log = originalLog;
+                }
+                return logged;
+            };
+
+            it('should log the validation error by default', () => {
+                const gameDriver = buildMockGameDriver(handlerProxy, transitions, rejectingEventHandler, buildDefaultState().state);
+
+                const logged = logsWhile(() => gameDriver.handleEvent(0, new MockResponseMessage(1), undefined));
+
+                expect(logged).to.deep.equal([ [ 'Failed to validate event:', 'value rejected' ] ]);
+            });
+
+            it('should not log the validation error when suppressed', () => {
+                const gameDriver = buildMockGameDriver(handlerProxy, transitions, rejectingEventHandler, buildDefaultState().state);
+
+                const logged = logsWhile(() => gameDriver.handleEvent(0, new MockResponseMessage(1), undefined, true));
+
+                expect(logged).to.deep.equal([]);
+            });
+        });
+
+        it('should name the missing handler when the message type is not handled', () => {
+            const gameDriver = buildMockGameDriver(handlerProxy, transitions, buildEventHandler<Controllers, MockResponseMessage>({}), buildDefaultState().state);
+
+            expect(() => gameDriver.handleEvent(0, new MockResponseMessage(1), undefined))
+                .to.throw("Missing event handler for message type 'mock-response'. Available handlers: []");
+        });
     });
 
     describe('#resume', () => {
