@@ -1,5 +1,5 @@
 import { STANDARD_STATES } from '../games/game-states.js';
-import { AbstractController, GenericControllerProvider } from './controller.js';
+import { GlobalController, GenericControllerProvider } from './controller.js';
 
 type GameState<Enum extends typeof STANDARD_STATES> = Exclude<keyof Enum, number | symbol>;
 
@@ -26,16 +26,12 @@ export class GameStateControllerProvider<Enum extends typeof STANDARD_STATES> im
  * Keeps track of the state of the game
  * @category Controller
  */
-export class GameStateController<Enum extends typeof STANDARD_STATES> extends AbstractController<GameState<Enum>, {}, undefined> {
+export class GameStateController<Enum extends typeof STANDARD_STATES> extends GlobalController<GameState<Enum>, {}> {
     get() {
         return this.state;
     }
 
     set(newState: GameState<Enum>) {
         this.state = newState;
-    }
-
-    override getFor(): undefined {
-        return undefined;
     }
 }
