@@ -1,8 +1,6 @@
 import { AbstractHandsController, Card, GenericControllerProvider, GenericHandlerController, GlobalController, Serializable } from '@cards-ts/core';
 
-export interface WarState {
-    [key: string]: Serializable;
-
+export type WarState = {
     playedCards: Card[][];
 
     battleCount: number;

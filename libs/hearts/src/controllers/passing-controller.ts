@@ -2,9 +2,7 @@ import { GameHandlerParams } from '../game-handler-params.js';
 import { ResponseMessage } from '../messages/response-message.js';
 import { AbstractHandsController, Card, GenericControllerProvider, GenericHandlerController, GlobalController, Serializable, SystemHandlerParams } from '@cards-ts/core';
 
-export interface PassingState {
-    [key: string]: Serializable;
-
+export type PassingState = {
     pass: number;
 
     passed: Card[][];
