@@ -1,4 +1,4 @@
-import { AbstractHandsController, Card, GenericControllerProvider, GenericHandlerController, GlobalController, Serializable } from '@cards-ts/core';
+import { AbstractHandsController, Card, GenericControllerProvider, GenericHandlerController, GlobalController } from '@cards-ts/core';
 
 export type WarState = {
     playedCards: Card[][];

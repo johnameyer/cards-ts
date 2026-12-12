@@ -109,7 +109,7 @@ export const buildEventHandler = <Controllers extends IndexedControllers & {data
             }
         }
         return true;
-    }
+    };
 
     const getValidationErrorMessage = (controllers: Controllers, sourceHandler: number, incomingEvent: ResponseMessage) => {
         for(const validator of asArray(getHandler(incomingEvent).validateEvent?.validators ?? [])) {
@@ -119,7 +119,7 @@ export const buildEventHandler = <Controllers extends IndexedControllers & {data
             }
         }
         return undefined;
-    }
+    };
 
     const getValidationError = (controllers: Controllers, sourceHandler: number, incomingEvent: ResponseMessage) => {
         if(!canRespond(controllers, sourceHandler, incomingEvent)) {

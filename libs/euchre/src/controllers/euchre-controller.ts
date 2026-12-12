@@ -1,6 +1,6 @@
 import { GameHandlerParams } from '../game-handler-params.js';
 import { ResponseMessage } from '../messages/response-message.js';
-import { AbstractHandsController, Card, DeckController, GenericControllerProvider, GenericHandlerController, GlobalController, Serializable, Suit, SystemHandlerParams } from '@cards-ts/core';
+import { AbstractHandsController, Card, DeckController, GenericControllerProvider, GenericHandlerController, GlobalController, Suit, SystemHandlerParams } from '@cards-ts/core';
 
 export type EuchreState = {
     flippedCard: Card;

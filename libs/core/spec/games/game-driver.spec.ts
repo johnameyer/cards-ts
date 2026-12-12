@@ -128,7 +128,9 @@ describe('GameDriver', () => {
             const logsWhile = (handle: () => void) => {
                 const logged: unknown[][] = [];
                 const originalLog = console.log;
-                console.log = (...args: unknown[]) => { logged.push(args); };
+                console.log = (...args: unknown[]) => {
+                    logged.push(args); 
+                };
                 try {
                     handle();
                 } finally {
@@ -142,7 +144,7 @@ describe('GameDriver', () => {
 
                 const logged = logsWhile(() => gameDriver.handleEvent(0, new MockResponseMessage(1), undefined));
 
-                expect(logged).to.deep.equal([ [ 'Failed to validate event:', 'value rejected' ] ]);
+                expect(logged).to.deep.equal([[ 'Failed to validate event:', 'value rejected' ]]);
             });
 
             it('should not log the validation error when suppressed', () => {
@@ -158,7 +160,7 @@ describe('GameDriver', () => {
             const gameDriver = buildMockGameDriver(handlerProxy, transitions, buildEventHandler<Controllers, MockResponseMessage>({}), buildDefaultState().state);
 
             expect(() => gameDriver.handleEvent(0, new MockResponseMessage(1), undefined))
-                .to.throw("Missing event handler for message type 'mock-response'. Available handlers: []");
+                .to.throw('Missing event handler for message type \'mock-response\'. Available handlers: []');
         });
     });
 
